@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Saúde</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f0f7f7; color: #4a5568; }
+        .card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .btn-primary { background-color: #81e6d9; color: #234e52; transition: all 0.2s; }
+        .btn-primary:hover { background-color: #4fd1c5; }
+    </style>
+</head>
+<body class="p-4 sm:p-6 min-h-screen">
+
+    <div class="max-w-md mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-teal-800">Controle de Saúde</h1>
+            <p class="text-teal-600">Registo diário de medicamentos</p>
+        </header>
+
+        <!-- Formulário de Registo -->
+        <div class="card p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-teal-900">Registar Dose</h2>
+            <div class="space-y-4">
+                <label for="medName" class="block text-sm font-medium text-teal-700">Selecione o medicamento:</label>
+                <select id="medName" class="w-full p-3 border border-teal-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 bg-white">
+                    <option value="" disabled selected>Escolher...</option>
+                    <option value="Ácido Valproico">Ácido Valproico</option>
+                    <option value="Naltrexona">Naltrexona</option>
+                </select>
+                
+                <label for="medTime" class="block text-sm font-medium text-teal-700">Data e hora:</label>
+                <input type="datetime-local" id="medTime" class="w-full p-3 border border-teal-200 rounded-lg">
+                
+                <button onclick="addEntry()" class="btn-primary w-full py-3 font-bold rounded-lg shadow-md">Adicionar ao histórico</button>
+            </div>
+        </div>
+
+        <!-- Lista de Registos -->
+        <div class="card p-6">
+            <h2 class="text-xl font-semibold mb-4 text-teal-900">Histórico</h2>
+            <ul id="historyList" class="space-y-3">
+                <!-- Registos inseridos aqui -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let entries = JSON.parse(localStorage.getItem('medRecords')) || [];
+
+        function render() {
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+            entries.sort((a, b) => new Date(b.time) - new Date(a.time)).forEach((entry, index) => {
+                const date = new Date(entry.time).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' });
+                list.innerHTML += `
+                    <li class="flex justify-between items-center p-3 bg-teal-50 rounded-lg">
+                        <div>
+                            <p class="font-bold text-teal-900">${entry.name}</p>
+                            <p class="text-xs text-teal-600">${date}</p>
+                        </div>
+                        <button onclick="deleteEntry(${index})" class="text-red-400 hover:text-red-600 font-bold px-2">✕</button>
+                    </li>
+                `;
+            });
+        }
+
+        function addEntry() {
+            const name = document.getElementById('medName').value;
+            const time = document.getElementById('medTime').value;
+            if (!name || !time) {
+                alert("Por favor, selecione o medicamento e a hora!");
+                return;
+            }
+            
+            entries.push({ name, time });
+            localStorage.setItem('medRecords', JSON.stringify(entries));
+            render();
+        }
+
+        function deleteEntry(index) {
+            entries.splice(index, 1);
+            localStorage.setItem('medRecords', JSON.stringify(entries));
+            render();
+        }
+
+        // Definir hora atual por padrão ao carregar
+        document.getElementById('medTime').value = new Date().toISOString().slice(0, 16);
+        render();
+    </script>
+</body>
+</html>
